@@ -29,7 +29,9 @@ export function Downloads() {
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch(`${import.meta.env.BASE_URL}release.json`, { signal: controller.signal, cache: 'no-cache' });
+        // GitHub Pages caches unchanged URLs across deployments.
+        const minute = Math.floor(Date.now() / 60_000);
+        const response = await fetch(`${import.meta.env.BASE_URL}release.json?minute=${minute}`, { signal: controller.signal, cache: 'no-cache' });
         if (!response.ok) throw new Error();
         setState({ status: 'ready', release: readRelease(await response.json()) });
       } catch {

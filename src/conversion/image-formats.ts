@@ -85,15 +85,18 @@ function readWebp(bytes: Uint8Array, view: DataView): Dimensions {
 }
 
 export function checkDimensions({ width, height }: Dimensions): void {
-  if (!width || !height) invalid();
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) invalid();
   if (width > MAX_SIDE || height > MAX_SIDE || width * height > MAX_PIXELS) {
     throw new Error('Görsel çok büyük. En fazla 24 megapiksel ve her kenarda 8.192 piksel desteklenir.');
   }
 }
 
-export async function inspectImage(file: File): Promise<SourceInfo> {
+export function checkInputSize(file: File): void {
   if (!file.size) throw new Error('Dosya boş.');
   if (file.size > MAX_INPUT_BYTES) throw new Error('Dosya 32 MiB sınırını aşıyor.');
+}
+
+export async function inspectImage(file: File): Promise<SourceInfo> {
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
@@ -105,7 +108,7 @@ export async function inspectImage(file: File): Promise<SourceInfo> {
   } else if (bytes.length >= 12 && tag(bytes, 0) === 'RIFF' && tag(bytes, 8) === 'WEBP') {
     source = { format: webp, dimensions: readWebp(bytes, view) };
   } else {
-    throw new Error('Dosya içeriği desteklenen bir PNG, JPEG veya WebP görseli olarak tanınmadı.');
+    throw new Error('Dosya içeriği desteklenen bir PNG, JPEG, WebP veya HEIC görseli olarak tanınmadı.');
   }
   checkDimensions(source.dimensions);
   return source;

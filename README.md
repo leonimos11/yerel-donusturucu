@@ -1,6 +1,6 @@
 # Yerel Dönüştürücü
 
-PNG, JPEG ve WebP görsellerini cihazda dönüştüren Türkçe bir uygulama. React ve TypeScript arayüzü, Vite ile statik web sitesi olarak derlenir. Tauri aynı arayüzü ve dönüştürme motorunu Windows ve macOS’ta çalıştırır.
+PNG, JPEG, WebP ve HEIC görsellerini cihazda dönüştüren Türkçe bir uygulama. React ve TypeScript arayüzü, Vite ile statik web sitesi olarak derlenir. Tauri aynı arayüzü ve dönüştürme motorunu Windows ve macOS’ta çalıştırır.
 
 ## Yerelde çalıştırma
 
@@ -20,8 +20,9 @@ Tarayıcıda `http://127.0.0.1:1420` adresini açın. `npm run check` TypeScript
 | PNG | JPEG, WebP |
 | JPEG (JPG, JPEG, JPE) | PNG, WebP |
 | WebP | PNG, JPEG |
+| HEIC (HEVC kodlamalı HEIC ve HEIF) | JPEG, PNG, WebP |
 
-Uygulama hedef kodlayıcıları çalışırken denetler. Örneğin bir WebView WebP çıktısı üretemiyorsa WebP hedef olarak görünmez. PNG ve WebP saydamlığı koruyabilir. JPEG’e dönüştürürken saydam alanlar beyaz yapılır. JPEG ve WebP için kayıplı kodlama kalitesi seçilebilir. Boyut, en-boy oranı korunarak %100, %75, %50 veya %25 olarak seçilir. Çıktıya kaynak dosyanın EXIF gibi metadata alanları kopyalanmaz. Animasyonlu PNG ve WebP ile GIF, SVG, HEIC ve diğer formatlar bu sürümde desteklenmez.
+Uygulama hedef kodlayıcıları çalışırken denetler. Örneğin bir WebView WebP çıktısı üretemiyorsa WebP hedef olarak görünmez. PNG ve WebP saydamlığı koruyabilir. JPEG’e dönüştürürken saydam alanlar beyaz yapılır. JPEG ve WebP için kayıplı kodlama kalitesi seçilebilir. Boyut, en-boy oranı korunarak %100, %75, %50 veya %25 olarak seçilir. Çıktıya kaynak dosyanın EXIF gibi metadata alanları kopyalanmaz. HEIC dosyasındaki ana fotoğraf dönüştürülür. Animasyonlu PNG ve WebP, HEIC görsel dizileri, GIF ve SVG desteklenmez.
 
 Dosya başına 32 MiB, 24 megapiksel ve kenar başına 8.192 piksel sınırı vardır. Kuyrukta 40 dosya ve toplam 256 MiB, çıktı başına 64 MiB, bekleyen çıktılar için toplam 128 MiB sınırı uygulanır. Toplu iş sırasında görseller sırayla dönüştürülür. Çıktı belleği dolduğunda tamamlanan dosyaları kaydedip kuyruktan kaldırarak işleme devam edebilirsiniz.
 
@@ -65,11 +66,11 @@ DMG, `src-tauri/target/universal-apple-darwin/release/bundle/dmg/` altındadır.
 
 ## GitHub Release yayımlama
 
-Sürüm artırırken `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` ve `src-tauri/Cargo.lock` içindeki proje sürümünü eşitleyin. Kilit dosyalarını npm ve Cargo ile güncelleyin. Sürüm commit’i `main` dalına ulaştıktan sonra eşleşen etiketi gönderin. İlk sürüm için:
+Sürüm artırırken `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` ve `src-tauri/Cargo.lock` içindeki proje sürümünü eşitleyin. Kilit dosyalarını npm ve Cargo ile güncelleyin. Sürüm commit’i `main` dalına ulaştıktan sonra eşleşen etiketi gönderin. Örneğin 0.2.0 için:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 **Masaüstü sürümü** iş akışı Windows EXE ve evrensel macOS DMG paketlerini ayrı çalıştırıcılarda derler. Her iki derleme başarılı olduğunda etiket için GitHub Release oluşturur ve dosyaları ekler. Başarılı iş akışının ardından **Web sitesi** güncel Release bağlantılarıyla tekrar yayımlanır.
@@ -81,6 +82,7 @@ Henüz yayımlanmamış bir etiketi yeniden paketlemek için **Actions → Masa�
 - `src/conversion/types.ts` format, ayar ve dönüştürücü sözleşmelerini tanımlar.
 - `src/conversion/image-formats.ts` raster görselleri imzalarından tanır, piksel sınırlarını uygular ve animasyonları reddeder.
 - `src/conversion/canvas-image.ts` cihazdaki kod çözme, boyutlandırma ve kodlamayı yapar.
+- `src/conversion/heic-image.ts` HEIC dosyalarını algılar ve `heic-decoder.ts` içinde WebAssembly ile çözülen pikselleri ortak kodlayıcıya verir. Kod çözücü yalnızca bir HEIC dosyası açıldığında yüklenir.
 - `src/conversion/registry.ts` format gruplarını, kaynak-hedef eşleşmelerini, hedefin ayarlarını ve kullanılabilirlik denetimlerini bir araya getirir. Yeni bir aile için algılayıcı ve motor ekleyip kayıtlarını buraya ekleyin. Arayüz hedef seçeneklerini bu kayıtlardan alır.
 - `src/platform.ts` web indirmesini ve Tauri’nin yerel kaydetme penceresini yönetir.
 

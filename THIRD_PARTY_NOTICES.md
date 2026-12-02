@@ -9,5 +9,8 @@
 | Vite ve @vitejs/plugin-react | MIT |
 | TypeScript | Apache-2.0 |
 | @types/node, @types/react, @types/react-dom | MIT |
+| libheif-js, libheif ve libde265 | LGPL-3.0 |
 
 Web ve masaüstü çalışma zamanı bağımlılıklarının lisans metinleri `public/licenses/` dizininde bulunur. Vite bu dizini web çıktısına kopyalar ve Tauri masaüstü paketine kaynak olarak ekler. Yerel paketlere ilgili Rust bağımlılıklarının lisans bildirimleri de eklenir. Bağımlılık sürümleri `package-lock.json` ve `src-tauri/Cargo.lock` dosyalarında kayıtlıdır.
+
+HEIC kod çözücüsü, libheif-js 1.23.5 paketinden alınan ve ayrı bir dosya olarak sunulan `libheif-bundle-*.mjs` modülüdür. Aynı JavaScript arayüzünü sağlayan uyumlu bir derlemeyle değiştirilebilir. Web için `dist/assets/` içindeki modülü aynı dosya adıyla değiştirin. Masaüstü için `node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs` dosyasını değiştirip uygulamayı yeniden derleyin. [libheif-js kaynak ve paketleme betiği](https://github.com/catdad-experiments/libheif-js/tree/d8ec4bc3bc5bf8055975577bccbbc7e1d7313c2d) · [Emscripten derleme yapılandırması](https://github.com/catdad-experiments/libheif-emscripten/tree/v1.23.5) · [libheif kaynak kodu](https://github.com/strukturag/libheif/tree/413e2a87e6a70b3eccc3a3adc5801179dd2d9e00) · [libde265 kaynak kodu](https://github.com/strukturag/libde265/tree/v1.0.15)

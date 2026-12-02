@@ -40,12 +40,25 @@ export async function convertImage(
 ): Promise<Blob> {
   checkDimensions(dimensions);
   const url = URL.createObjectURL(file.slice(0, file.size, source.mime));
-  const canvas = document.createElement('canvas');
   try {
     const image = await decode(url);
-    checkDimensions({ width: image.naturalWidth, height: image.naturalHeight });
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * options.scale / 100));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * options.scale / 100));
+    return await encodeImage(image, { width: image.naturalWidth, height: image.naturalHeight }, target, options);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function encodeImage(
+  image: CanvasImageSource,
+  dimensions: Dimensions,
+  target: Format,
+  options: ConversionOptions,
+): Promise<Blob> {
+  checkDimensions(dimensions);
+  const canvas = document.createElement('canvas');
+  try {
+    canvas.width = Math.max(1, Math.round(dimensions.width * options.scale / 100));
+    canvas.height = Math.max(1, Math.round(dimensions.height * options.scale / 100));
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Bu ortam görsel dönüştürmeyi başlatamadı.');
     if (target.id === 'jpeg') {
@@ -58,7 +71,6 @@ export async function convertImage(
     if (output.size > MAX_OUTPUT_BYTES) throw new Error('Çıktı 64 MiB sınırını aşıyor. Daha küçük bir boyut seçin.');
     return output;
   } finally {
-    URL.revokeObjectURL(url);
     canvas.width = canvas.height = 0;
   }
 }

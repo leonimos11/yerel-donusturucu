@@ -151,7 +151,7 @@ export function App() {
           <>
             <section className="hero" aria-labelledby="title">
               <h1 id="title">Görsellerinizi dönüştürün</h1>
-              <p>PNG, JPEG ve WebP arasında geçiş yapın. Çıktı boyutunu ve kalitesini seçin.</p>
+              <p>PNG, JPEG, WebP ve HEIC görsellerini dönüştürün. Çıktı boyutunu ve kalitesini seçin.</p>
             </section>
             <section aria-label="Dosya ekleme" className="upload-card">
               <div className={`drop-zone ${isDragging ? 'dragging' : ''}`}

@@ -1,0 +1,64 @@
+import { checkDimensions, MAX_OUTPUT_BYTES } from './image-formats';
+import type { ConversionOptions, Dimensions, Format } from './types';
+
+function encode(canvas: HTMLCanvasElement, mime: string, quality?: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob?.type === mime && blob.size > 0) resolve(blob);
+      else reject(new Error('Bu ortam seçilen çıktı biçimini üretemedi.'));
+    }, mime, quality);
+  });
+}
+
+const encoderSupport = new Map<string, Promise<boolean>>();
+
+export function canEncode(mime: string): Promise<boolean> {
+  const cached = encoderSupport.get(mime);
+  if (cached) return cached;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const result = encode(canvas, mime).then(() => true, () => false);
+  encoderSupport.set(mime, result);
+  return result;
+}
+
+function decode(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Görsel açılamadı. Dosya bozuk olabilir veya bu ortam dosyanın kodlamasını desteklemiyor.'));
+    image.src = url;
+  });
+}
+
+export async function convertImage(
+  file: File,
+  source: Format,
+  target: Format,
+  dimensions: Dimensions,
+  options: ConversionOptions,
+): Promise<Blob> {
+  checkDimensions(dimensions);
+  const url = URL.createObjectURL(file.slice(0, file.size, source.mime));
+  const canvas = document.createElement('canvas');
+  try {
+    const image = await decode(url);
+    checkDimensions({ width: image.naturalWidth, height: image.naturalHeight });
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * options.scale / 100));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * options.scale / 100));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Bu ortam görsel dönüştürmeyi başlatamadı.');
+    if (target.id === 'jpeg') {
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const output = await encode(canvas, target.mime, target.id === 'png' ? undefined : options.quality / 100);
+    if (output.size > MAX_OUTPUT_BYTES) throw new Error('Çıktı 64 MiB sınırını aşıyor. Daha küçük bir boyut seçin.');
+    return output;
+  } finally {
+    URL.revokeObjectURL(url);
+    canvas.width = canvas.height = 0;
+  }
+}

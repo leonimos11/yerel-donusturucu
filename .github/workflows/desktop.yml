@@ -1,0 +1,72 @@
+name: Masaüstü sürümü
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            bundle: nsis
+            target: x86_64-pc-windows-msvc
+            asset: Yerel-Donusturucu-Windows-x64.exe
+          - os: macos-15
+            bundle: dmg
+            target: universal-apple-darwin
+            asset: Yerel-Donusturucu-macOS-universal.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Sürüm numarasını doğrula
+        run: node scripts/check-release-version.mjs
+      - name: Rust araçlarını hazırla
+        run: rustup update stable
+      - name: macOS mimarilerini hazırla
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - name: Kurulum dosyasını üret
+        run: npm run tauri -- build --bundles ${{ matrix.bundle }} --target ${{ matrix.target }} -- --locked
+      - name: Kurulum dosyasını adlandır
+        shell: pwsh
+        run: |
+          $directory = 'src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle }}'
+          $extension = [System.IO.Path]::GetExtension('${{ matrix.asset }}')
+          $installers = @(Get-ChildItem -LiteralPath $directory -File | Where-Object Extension -eq $extension)
+          if ($installers.Count -ne 1) { throw "Expected one installer in $directory" }
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item -LiteralPath $installers[0].FullName -Destination 'release/${{ matrix.asset }}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.bundle }}
+          path: release/${{ matrix.asset }}
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: GitHub Release yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            release/Yerel-Donusturucu-Windows-x64.exe \
+            release/Yerel-Donusturucu-macOS-universal.dmg

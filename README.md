@@ -74,6 +74,8 @@ git push origin v0.1.0
 
 **Masaüstü sürümü** iş akışı Windows EXE ve evrensel macOS DMG paketlerini ayrı çalıştırıcılarda derler. Her iki derleme başarılı olduğunda etiket için GitHub Release oluşturur ve dosyaları ekler. Başarılı iş akışının ardından **Web sitesi** güncel Release bağlantılarıyla tekrar yayımlanır.
 
+Henüz yayımlanmamış bir etiketi farklı bir macOS çalıştırıcısında paketlemek için **Actions → Masaüstü sürümü → Run workflow** ekranını kullanın. Var olan etiketi ve `macos-15-intel` seçeneğini girin. Derleme kaynakları belirtilen etiketten alınır.
+
 ## Yeni format ekleme
 
 - `src/conversion/types.ts` format, ayar ve dönüştürücü sözleşmelerini tanımlar.

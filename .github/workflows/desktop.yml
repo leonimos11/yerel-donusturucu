@@ -2,9 +2,23 @@ name: Masaüstü sürümü
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Mevcut sürüm etiketi (ör. v0.1.0)
+        required: true
+        type: string
+      macos_runner:
+        description: macOS çalıştırıcısı
+        default: macos-15
+        type: choice
+        options: [macos-15, macos-15-intel]
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
 
 jobs:
   package:
@@ -16,19 +30,24 @@ jobs:
             bundle: nsis
             target: x86_64-pc-windows-msvc
             asset: Yerel-Donusturucu-Windows-x64.exe
-          - os: macos-15
+          - os: ${{ inputs.macos_runner || 'macos-15' }}
             bundle: dmg
             target: universal-apple-darwin
             asset: Yerel-Donusturucu-macOS-universal.dmg
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ format('refs/tags/{0}', inputs.release_tag || github.ref_name) }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - name: Sürüm numarasını doğrula
-        run: node scripts/check-release-version.mjs
+        shell: pwsh
+        run: |
+          $env:GITHUB_REF_NAME = $env:RELEASE_TAG
+          node scripts/check-release-version.mjs
       - name: Rust araçlarını hazırla
         run: rustup update stable
       - name: macOS mimarilerini hazırla
@@ -67,6 +86,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
             release/Yerel-Donusturucu-Windows-x64.exe \
             release/Yerel-Donusturucu-macOS-universal.dmg

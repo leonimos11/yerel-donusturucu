@@ -10,7 +10,7 @@ on:
         type: string
       macos_runner:
         description: macOS çalıştırıcısı
-        default: macos-15
+        default: macos-15-intel
         type: choice
         options: [macos-15, macos-15-intel]
 
@@ -30,7 +30,7 @@ jobs:
             bundle: nsis
             target: x86_64-pc-windows-msvc
             asset: Yerel-Donusturucu-Windows-x64.exe
-          - os: ${{ inputs.macos_runner || 'macos-15' }}
+          - os: ${{ inputs.macos_runner || 'macos-15-intel' }}
             bundle: dmg
             target: universal-apple-darwin
             asset: Yerel-Donusturucu-macOS-universal.dmg
@@ -55,6 +55,8 @@ jobs:
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: npm ci
       - name: Kurulum dosyasını üret
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && '-' || '' }}
         run: npm run tauri -- build --bundles ${{ matrix.bundle }} --target ${{ matrix.target }} -- --locked
       - name: Kurulum dosyasını adlandır
         shell: pwsh
@@ -65,6 +67,20 @@ jobs:
           if ($installers.Count -ne 1) { throw "Expected one installer in $directory" }
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item -LiteralPath $installers[0].FullName -Destination 'release/${{ matrix.asset }}'
+      - name: DMG imzasını ve mimarilerini doğrula
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mount_dir="$(mktemp -d)"
+          hdiutil attach "release/${{ matrix.asset }}" -readonly -nobrowse -mountpoint "$mount_dir"
+          trap 'hdiutil detach "$mount_dir"' EXIT
+          apps=("$mount_dir"/*.app)
+          test "${#apps[@]}" -eq 1
+          app="${apps[0]}"
+          test -d "$app"
+          binary="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/$binary"
+          codesign --verify --deep --strict "$app"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.bundle }}

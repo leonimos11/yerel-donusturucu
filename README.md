@@ -61,7 +61,7 @@ npm run tauri -- dev
 npm run tauri -- build --bundles dmg --target universal-apple-darwin -- --locked
 ```
 
-DMG, `src-tauri/target/universal-apple-darwin/release/bundle/dmg/` altındadır. DMG’yi açıp uygulamayı **Uygulamalar** klasörüne sürükleyin. İş akışı varsayılan olarak macOS için Developer ID/noter onayı ve Windows için dağıtım sertifikası kullanmaz. Bu paketler ilk açılışta işletim sistemi tarafından uyarı veya engelle karşılaşabilir. Genel dağıtım için projeye ait imzalama bilgilerini CI ortamında yapılandırın. [Tauri macOS imzalama ve noter onayı](https://v2.tauri.app/distribute/sign/macos/) · [Tauri Windows imzalama](https://v2.tauri.app/distribute/sign/windows/)
+DMG, `src-tauri/target/universal-apple-darwin/release/bundle/dmg/` altındadır. DMG’yi açıp uygulamayı **Uygulamalar** klasörüne sürükleyin. macOS paketi Apple Silicon uyumlu ad hoc imza kullanır. Apple noter onayı ve Windows dağıtım sertifikası gerektiğinde projeye ait imzalama bilgilerini CI ortamında yapılandırın. Mevcut paketler ilk açılışta işletim sistemi uyarısı gösterebilir. [Tauri macOS imzalama ve noter onayı](https://v2.tauri.app/distribute/sign/macos/) · [Tauri Windows imzalama](https://v2.tauri.app/distribute/sign/windows/)
 
 ## GitHub Release yayımlama
 
@@ -74,7 +74,7 @@ git push origin v0.1.0
 
 **Masaüstü sürümü** iş akışı Windows EXE ve evrensel macOS DMG paketlerini ayrı çalıştırıcılarda derler. Her iki derleme başarılı olduğunda etiket için GitHub Release oluşturur ve dosyaları ekler. Başarılı iş akışının ardından **Web sitesi** güncel Release bağlantılarıyla tekrar yayımlanır.
 
-Henüz yayımlanmamış bir etiketi farklı bir macOS çalıştırıcısında paketlemek için **Actions → Masaüstü sürümü → Run workflow** ekranını kullanın. Var olan etiketi ve `macos-15-intel` seçeneğini girin. Derleme kaynakları belirtilen etiketten alınır.
+Henüz yayımlanmamış bir etiketi yeniden paketlemek için **Actions → Masaüstü sürümü → Run workflow** ekranını kullanın. Var olan etiketi ve kullanılacak macOS çalıştırıcısını seçin. Derleme kaynakları belirtilen etiketten alınır.
 
 ## Yeni format ekleme
 

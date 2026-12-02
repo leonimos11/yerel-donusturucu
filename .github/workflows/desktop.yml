@@ -67,6 +67,11 @@ jobs:
           if ($installers.Count -ne 1) { throw "Expected one installer in $directory" }
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item -LiteralPath $installers[0].FullName -Destination 'release/${{ matrix.asset }}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.bundle }}
+          path: release/${{ matrix.asset }}
+          if-no-files-found: error
       - name: DMG imzasını ve mimarilerini doğrula
         if: runner.os == 'macOS'
         shell: bash
@@ -79,13 +84,9 @@ jobs:
           app="${apps[0]}"
           test -d "$app"
           binary="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")"
-          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/$binary"
+          lipo "$app/Contents/MacOS/$binary" -archs
+          lipo "$app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
           codesign --verify --deep --strict "$app"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.bundle }}
-          path: release/${{ matrix.asset }}
-          if-no-files-found: error
 
   publish:
     needs: package

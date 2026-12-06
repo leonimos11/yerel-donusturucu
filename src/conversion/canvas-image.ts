@@ -39,13 +39,27 @@ export async function convertImage(
   options: ConversionOptions,
 ): Promise<Blob> {
   checkDimensions(dimensions);
+  return withDecodedImage(file, source, (image, original) => encodeImage(image, original, target, options));
+}
+
+export async function withDecodedImage(
+  file: File,
+  source: Format,
+  run: (image: HTMLImageElement, dimensions: Dimensions) => Promise<Blob>,
+): Promise<Blob> {
   const url = URL.createObjectURL(file.slice(0, file.size, source.mime));
   try {
     const image = await decode(url);
-    return await encodeImage(image, { width: image.naturalWidth, height: image.naturalHeight }, target, options);
+    return await run(image, { width: image.naturalWidth, height: image.naturalHeight });
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+export async function encodeCanvas(canvas: HTMLCanvasElement, mime: string, quality?: number): Promise<Blob> {
+  const output = await encode(canvas, mime, quality);
+  if (output.size > MAX_OUTPUT_BYTES) throw new Error('Çıktı 64 MiB sınırını aşıyor. Daha küçük bir boyut seçin.');
+  return output;
 }
 
 export async function encodeImage(
@@ -67,9 +81,7 @@ export async function encodeImage(
     }
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const output = await encode(canvas, target.mime, target.id === 'png' ? undefined : options.quality / 100);
-    if (output.size > MAX_OUTPUT_BYTES) throw new Error('Çıktı 64 MiB sınırını aşıyor. Daha küçük bir boyut seçin.');
-    return output;
+    return await encodeCanvas(canvas, target.mime, target.id === 'png' ? undefined : options.quality / 100);
   } finally {
     canvas.width = canvas.height = 0;
   }

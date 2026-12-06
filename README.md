@@ -22,6 +22,8 @@ Tarayıcıda `http://127.0.0.1:1420` adresini açın. `npm run check` TypeScript
 | WebP | PNG, JPEG |
 | HEIC (HEVC kodlamalı HEIC ve HEIF) | JPEG, PNG, WebP |
 
+**Arka planı kaldır** seçeneği bu dört kaynak biçimiyle çalışır. Görseli ekledikten sonra seçeneği işaretleyip dönüştürün. Sonucu önizleyebilir ve saydam PNG olarak kaydedebilirsiniz. İlk kullanımda web sitesi model ve çalışma zamanı dosyalarını kendi adresinden indirir. Fotoğraf cihazda işlenir ve yüklenmez. Model belirgin bir ön planı ayırır. İnce saç tellerinde ve karmaşık arka planlarda sonuç görüntüye göre değişebilir.
+
 Uygulama hedef kodlayıcıları çalışırken denetler. Örneğin bir WebView WebP çıktısı üretemiyorsa WebP hedef olarak görünmez. PNG ve WebP saydamlığı koruyabilir. JPEG’e dönüştürürken saydam alanlar beyaz yapılır. JPEG ve WebP için kayıplı kodlama kalitesi seçilebilir. Boyut, en-boy oranı korunarak %100, %75, %50 veya %25 olarak seçilir. Çıktıya kaynak dosyanın EXIF gibi metadata alanları kopyalanmaz. HEIC dosyasındaki ana fotoğraf dönüştürülür. Animasyonlu PNG ve WebP, HEIC görsel dizileri, GIF ve SVG desteklenmez.
 
 Dosya başına 32 MiB, 24 megapiksel ve kenar başına 8.192 piksel sınırı vardır. Kuyrukta 40 dosya ve toplam 256 MiB, çıktı başına 64 MiB, bekleyen çıktılar için toplam 128 MiB sınırı uygulanır. Toplu iş sırasında görseller sırayla dönüştürülür. Çıktı belleği dolduğunda tamamlanan dosyaları kaydedip kuyruktan kaldırarak işleme devam edebilirsiniz.

@@ -37,10 +37,11 @@ export async function getTargets(source: Format): Promise<Conversion[]> {
   return candidates.filter((_, index) => available[index]);
 }
 
-export function outputName(original: string, target: Format): string {
+export function outputName(original: string, target: Format, withoutBackground = false): string {
   const dot = original.lastIndexOf('.');
   const stem = (dot > 0 ? original.slice(0, dot) : original)
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/g, '').trim();
   const safeStem = /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(stem) ? `_${stem}` : stem;
-  return `${Array.from(safeStem || 'gorsel').slice(0, 80).join('')}-donusturuldu.${target.extensions[0]}`;
+  const suffix = withoutBackground ? 'arka-plansiz' : 'donusturuldu';
+  return `${Array.from(safeStem || 'gorsel').slice(0, 80).join('')}-${suffix}.${target.extensions[0]}`;
 }

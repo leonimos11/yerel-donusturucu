@@ -1,6 +1,6 @@
 import { encodeImage } from './canvas-image';
 import type { HeicRequest, HeicResponse, HeicResult } from './heic-protocol';
-import type { ConversionOptions, Format, SourceInfo } from './types';
+import type { ConversionOptions, Dimensions, Format, SourceInfo } from './types';
 
 export const heic = { id: 'heic', category: 'Görseller', label: 'HEIC', mime: 'image/heic', extensions: ['heic', 'heif'] } as const satisfies Format;
 
@@ -75,11 +75,18 @@ export async function inspectHeic(file: File): Promise<SourceInfo> {
 }
 
 export async function convertHeic(file: File, target: Format, options: ConversionOptions): Promise<Blob> {
+  return withHeicBitmap(file, (bitmap, dimensions) => encodeImage(bitmap, dimensions, target, options));
+}
+
+export async function withHeicBitmap(
+  file: File,
+  run: (bitmap: ImageBitmap, dimensions: Dimensions) => Promise<Blob>,
+): Promise<Blob> {
   const { dimensions: { width, height }, pixels } = await requestHeic({ file, decodePixels: true });
   if (!pixels) throw new Error('HEIC görseli okunamadı.');
   const bitmap = await createImageBitmap(new ImageData(pixels, width, height));
   try {
-    return await encodeImage(bitmap, { width, height }, target, options);
+    return await run(bitmap, { width, height });
   } finally {
     bitmap.close();
   }

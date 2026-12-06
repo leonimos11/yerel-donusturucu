@@ -69,7 +69,7 @@ export function App() {
       if (bytes + file.size > MAX_QUEUE_BYTES) continue;
       bytes += file.size;
       added.push({
-        id: String(++nextId.current), file, targets: [],
+        id: String(++nextId.current), file, targets: [], removeBackground: false,
         options: { scale: 100, quality: 85 }, state: { status: 'inspecting' },
       });
     }
@@ -107,7 +107,9 @@ export function App() {
         if (!source || !target) continue;
         patchItem(item.id, { state: { status: 'running' } });
         try {
-          const output = await target.run(item.file, source.dimensions, item.options);
+          const output = item.removeBackground
+            ? await (await import('./conversion/background')).removeBackground(item.file, source.format, item.options)
+            : await target.run(item.file, source.dimensions, item.options);
           if (retained + output.size > MAX_RETAINED_OUTPUT_BYTES) {
             throw new Error('Çıktılar için ayrılan bellek dolu. Tamamlanan dosyaları kaydedip listeden kaldırın.');
           }
@@ -151,7 +153,7 @@ export function App() {
           <>
             <section className="hero" aria-labelledby="title">
               <h1 id="title">Görsellerinizi dönüştürün</h1>
-              <p>PNG, JPEG, WebP ve HEIC görsellerini dönüştürün. Çıktı boyutunu ve kalitesini seçin.</p>
+              <p>PNG, JPEG, WebP ve HEIC görsellerini dönüştürün veya arka planı kaldırıp saydam PNG olarak kaydedin.</p>
             </section>
             <section aria-label="Dosya ekleme" className="upload-card">
               <div className={`drop-zone ${isDragging ? 'dragging' : ''}`}
